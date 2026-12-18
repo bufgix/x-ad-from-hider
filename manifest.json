@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "X Ad Hider",
+  "name": "Unpromoted",
   "version": "1.2.0",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js" },
@@ -12,7 +12,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "X Ad Hider",
+    "default_title": "Unpromoted",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -20,7 +20,7 @@
       "128": "icons/icon-128.png"
     }
   },
-  "description": "Filters promoted timeline entries on X and hides remaining ad rows.",
+  "description": "Removes promoted posts from your X timeline.",
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],

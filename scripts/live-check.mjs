@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const space = "x-ad-from-hider live check";
+const space = "Unpromoted live check";
 const source = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
 const network = source("network.js");
 const dom = source("content.js");

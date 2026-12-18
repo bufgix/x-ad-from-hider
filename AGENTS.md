@@ -1,7 +1,6 @@
-# x-ad-from-hider
+# Unpromoted
 
-Chrome extension (Manifest V3, plain JS, no build step) that hides promoted tweets on x.com whose
-card says "Ad from <site>".
+Chrome extension (Manifest V3, plain JS, no build step) that removes promoted posts from your X timeline.
 
 ## Git rules for agents
 
@@ -25,7 +24,7 @@ card says "Ad from <site>".
 - Run `node scripts/live-check.mjs` with ego-browser logged in to X. It injects both scripts before
   reloading Home, samples the timeline across 40 scrolls and finishes its task space. A pass requires
   at least one network removal and zero visible ad rows. Check the scroll count too.
-- Look first for `[x-ad-hider] layer 2 caught an ad: network layer missed it` in the page console.
+- Look first for `[unpromoted] layer 2 caught an ad: network layer missed it` in the page console.
   Inspect `window.__xAdHider.net` and `.dom` in the main world, or `data-x-ad-hider-net` and
   `data-x-ad-hider-dom` on the HTML element. Counts reset on navigation to a new document.
 - Layer 1 (`network.js`) wraps fetch and XHR at document start for X/Twitter GraphQL paths,

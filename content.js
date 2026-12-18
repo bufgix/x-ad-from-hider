@@ -119,7 +119,7 @@
     cell.style.display = "none";
     document.documentElement.dataset.xAdHiderDom = String(++dom);
     addCount(1);
-    console.warn("[x-ad-hider] layer 2 caught an ad: network layer missed it");
+    console.warn("[unpromoted] layer 2 caught an ad: network layer missed it");
   }
 
   function restoreIfRecycled(cell) {

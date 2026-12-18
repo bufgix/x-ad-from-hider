@@ -32,7 +32,7 @@ try {
   const mention = document.querySelector("#mention");
   const row = document.querySelector("li[data-index]");
   const tweet = row.querySelector('[role="article"]');
-  const warning = "[x-ad-hider] layer 2 caught an ad: network layer missed it";
+  const warning = "[unpromoted] layer 2 caught an ad: network layer missed it";
   window.eval(script);
   assert.equal(promoted.style.display, "none");
   assert.ok(promoted.hasAttribute("data-x-ad-from-hidden"));

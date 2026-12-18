@@ -1,4 +1,4 @@
-# X Ad From Hider
+# Unpromoted
 
 Filters promoted entries from X and Twitter timelines and hides remaining rows with ad labels.
 
