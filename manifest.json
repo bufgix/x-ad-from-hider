@@ -1,12 +1,19 @@
 {
   "manifest_version": 3,
   "name": "X Ad From Hider",
-  "version": "1.0.0",
-  "description": "Hides tweets with an Ad from label on X.",
+  "version": "1.1.0",
+  "description": "Filters promoted timeline entries on X and hides remaining ad rows.",
   "content_scripts": [
     {
       "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["network.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
       "js": ["content.js"],
+      "world": "ISOLATED",
       "run_at": "document_idle"
     }
   ]

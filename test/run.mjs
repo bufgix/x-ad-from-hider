@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter } from "node:path";
+import { testNetwork } from "./network.mjs";
 
 // npx adds its temporary node_modules/.bin to PATH.
 const require = createRequire(import.meta.url);
@@ -11,30 +12,32 @@ const { JSDOM } = require(require.resolve("jsdom", {
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const script = read("../content.js");
 const { window } = new JSDOM(read("fixture.html"), {
+  url: "https://x.com/home",
   runScripts: "outside-only",
   pretendToBeVisual: true,
 });
 const { document } = window;
 const logs = [];
-window.console.log = (message) => logs.push(message);
+window.console.warn = (message) => logs.push(message);
 const nextFrame = async () => {
   await Promise.resolve(); // Allow MutationObserver to queue its frame first.
   await new Promise(resolve => window.requestAnimationFrame(resolve));
 };
 
 try {
+  await testNetwork(window);
   const promoted = document.querySelector("#promoted");
   const normal = document.querySelector("#normal");
   const mention = document.querySelector("#mention");
   const row = document.querySelector("li[data-index]");
   const tweet = row.querySelector('[role="article"]');
-  const logFor = (article) => "[x-ad-from-hider] hid: " + article.textContent.trim().slice(0, 60);
+  const warning = "[x-ad-hider] layer 2 caught an ad: network layer missed it";
   window.eval(script);
   assert.equal(promoted.style.display, "none");
   assert.ok(promoted.hasAttribute("data-x-ad-from-hidden"));
   assert.equal(normal.style.display, "");
   assert.equal(mention.style.display, "");
-  assert.equal(logs[0], logFor(promoted.querySelector("article")));
+  assert.equal(logs[0], warning);
   console.log("PASS legacy cell hidden, normal and mid-sentence tweets visible");
 
   assert.equal(row.style.display, "none", "hide the entire li[data-index]");
@@ -42,7 +45,9 @@ try {
   assert.equal(tweet.style.display, "");
   assert.equal(tweet.querySelector("article").style.display, "");
   assert.equal(document.querySelectorAll('[style*="display: none"]').length, 2);
-  assert.deepEqual(logs, [logFor(promoted.querySelector("article")), logFor(tweet)]);
+  assert.deepEqual(logs, [warning, warning]);
+  assert.equal(window.__xAdHider.dom, 2);
+  assert.equal(window.__xAdFromHider.adRows().size, 2);
   console.log("PASS indexed row hidden, nested tweet logged once");
 
   const api = window.__xAdFromHider;
@@ -102,6 +107,38 @@ try {
   assert.ok(!row.hasAttribute("data-x-ad-from-hidden"));
   assert.equal(logs.length, 6);
   console.log("PASS recycled row restored after offscreen attachment removal");
+
+  tweet.setAttribute("aria-labelledby", "_r_7_-text badge-promoted");
+  const badge = document.createElement("div");
+  badge.id = "badge-promoted";
+  badge.textContent = " ";
+  tweet.append(badge);
+  await nextFrame();
+  assert.equal(row.style.display, "flex");
+  badge.innerHTML = "<span>Paid placement</span>";
+  await nextFrame();
+  assert.equal(row.style.display, "none");
+  tweet.setAttribute("aria-labelledby", "_r_7_-text");
+  await nextFrame();
+  assert.equal(row.style.display, "flex");
+  console.log("PASS nonempty aria promotion label and removal of its reference");
+
+  const body = tweet.querySelector('[id$="-text"]');
+  for (const label of ["Ad", "Promoted", "Reklam", "Sponsorlu"]) {
+    body.innerHTML = `<span>${label}</span>`;
+    mention.querySelector('[data-testid="tweetText"]').textContent = label;
+    badge.textContent = label + " example";
+    await nextFrame();
+    assert.equal(row.style.display, "flex");
+    assert.equal(mention.style.display, "");
+    badge.textContent = label;
+    await nextFrame();
+    assert.equal(row.style.display, "none");
+  }
+  assert.equal(logs.length, 11);
+  assert.equal(window.__xAdHider.dom, logs.length);
+  assert.equal(document.documentElement.dataset.xAdHiderDom, "11");
+  console.log("PASS English and Turkish badges outside tweet text, counters and warnings");
 } finally {
   window.close();
 }

@@ -1,0 +1,33 @@
+{
+  "data": {
+    "home": {
+      "home_timeline_urt": {
+        "instructions": [
+          {
+            "type": "TimelineAddEntries",
+            "entries": [
+              {
+                "entryId": "tweet-101",
+                "content": { "entryType": "TimelineTimelineItem", "itemContent": { "itemType": "TimelineTweet" } }
+              },
+              {
+                "entryId": "promoted-tweet-102",
+                "content": { "itemContent": { "itemType": "TimelineTweet", "promotedMetadata": { "advertiser_id": "42" } } }
+              },
+              {
+                "entryId": "conversationthread-103",
+                "content": {
+                  "entryType": "TimelineTimelineModule",
+                  "items": [
+                    { "entryId": "conversationthread-103-tweet-104", "item": { "itemContent": { "itemType": "TimelineTweet" } } },
+                    { "entryId": "conversationthread-103-tweet-105", "item": { "itemContent": { "itemType": "TimelineTweet", "promotedMetadata": {} } } }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

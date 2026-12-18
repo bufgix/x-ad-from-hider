@@ -16,3 +16,24 @@ card says "Ad from <site>".
 - Offline: `node test/run.mjs` runs `content.js` against `test/fixture.html`.
 - Real X: load the folder unpacked in chrome://extensions, or inject `content.js` into an x.com
   page; it must work standalone (no `chrome.*` APIs) and be safe to inject twice.
+
+## When it breaks
+
+- Run `node test/run.mjs` with jsdom installed, or
+  `npx --yes --package=jsdom -- node test/run.mjs`. The fixtures make no network calls.
+  Add `--offline` after `npx` to use the npm cache only.
+- Run `node scripts/live-check.mjs` with ego-browser logged in to X. It injects both scripts before
+  reloading Home, samples the timeline across 40 scrolls and finishes its task space. A pass requires
+  at least one network removal and zero visible ad rows. Check the scroll count too.
+- Look first for `[x-ad-hider] layer 2 caught an ad: network layer missed it` in the page console.
+  Inspect `window.__xAdHider.net` and `.dom` in the main world, or `data-x-ad-hider-net` and
+  `data-x-ad-hider-dom` on the HTML element. Counts reset on navigation to a new document.
+- Layer 1 (`network.js`) wraps fetch and XHR at document start for X/Twitter GraphQL paths,
+  regardless of operation hash. It removes entries and module items with a `promoted-` entry ID
+  or `promotedMetadata` on their own content. If removals are zero, check that the feed served ads,
+  then look for a renamed field, new endpoint or a change in transport. Compare a trimmed response
+  with `test/home-timeline.json`. Keep personal data and request credentials out of fixtures.
+- Layer 2 (`content.js`) checks leaf text starting with “Ad from ”, nonempty `-promoted` labels
+  referenced by `aria-labelledby`, and exact Ad, Promoted, Reklam or Sponsorlu badges outside
+  the tweet's `-text` or legacy tweetText block. Check the accessible labels and the nearest
+  `li[data-index]` if a row leaks. Update `test/fixture.html` and cover recycled rows before shipping.

@@ -1,6 +1,6 @@
 # X Ad From Hider
 
-Hides tweets on X and Twitter when a text label starts with “Ad from ”, ignoring case.
+Filters promoted entries from X and Twitter timelines and hides remaining rows with ad labels.
 
 1. Open `chrome://extensions` in Chrome.
 2. Enable **Developer mode**.
