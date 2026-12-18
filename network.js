@@ -8,8 +8,12 @@
   };
 
   function publish() {
-    if (document.documentElement) document.documentElement.dataset.xAdHiderNet = String(net);
+    if (document.documentElement) {
+      document.documentElement.dataset.xAdHiderNet = String(net);
+      document.dispatchEvent(new Event("x-ad-hider-network-count"));
+    }
   }
+  const enabled = () => document.documentElement?.dataset.xAdHiderEnabled !== "false";
   publish();
   if (!document.documentElement) document.addEventListener("DOMContentLoaded", publish, { once: true });
 
@@ -60,11 +64,11 @@
   window.fetch = async function (...args) {
     const original = await fetch.apply(this, args);
     try {
-      if (!isGraphQL(original.url || args[0])) return original;
+      if (!enabled() || !isGraphQL(original.url || args[0])) return original;
       const type = original.headers.get("content-type");
       if (type && !type.includes("json")) return original;
       const result = filterTimeline(await original.clone().text());
-      if (!result) return original;
+      if (!result || !enabled()) return original;
       const response = new Response(JSON.stringify(result.data), {
         status: original.status,
         statusText: original.statusText,
@@ -104,6 +108,7 @@
           if (this.readyState !== 4) return raw;
           if (cached !== undefined) return cached ?? raw;
           cached = null;
+          if (!enabled()) return raw;
           try {
             const type = this.responseType;
             if (type !== "" && type !== "text" && type !== "json") return raw;

@@ -102,4 +102,17 @@ export async function testNetwork(window) {
   assert.deepEqual(await nested.json(), [[{ entryId: "tweet-8" }]]);
   assert.equal(stats.net, 10);
   console.log("PASS entry arrays nested inside other arrays");
+
+  document.documentElement.dataset.xAdHiderEnabled = "false";
+  response = Response.json(JSON.parse(home));
+  assert.equal(await window.fetch(url), response);
+  xhr.open("GET", url);
+  xhr.body = home;
+  xhr.readyState = 4;
+  assert.equal(xhr.responseText, home);
+  document.documentElement.dataset.xAdHiderEnabled = "true";
+  // A completed response read while off stays unchanged for later reads.
+  assert.equal(xhr.responseText, home);
+  assert.equal(stats.net, 10);
+  console.log("PASS fetch and XHR bypass filtering when off");
 }

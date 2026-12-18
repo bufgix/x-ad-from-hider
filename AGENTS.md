@@ -37,3 +37,20 @@ card says "Ad from <site>".
   referenced by `aria-labelledby`, and exact Ad, Promoted, Reklam or Sponsorlu badges outside
   the tweet's `-text` or legacy tweetText block. Check the accessible labels and the nearest
   `li[data-index]` if a row leaks. Update `test/fixture.html` and cover recycled rows before shipping.
+
+## Popup, counter and switch
+
+- `popup.html`, `popup.css` and `popup.js` show the stored total and enabled switch.
+  Only the storage permission is used. The popup follows the system theme.
+- `network.js` emits `x-ad-hider-network-count` after publishing its cumulative HTML counter.
+  `content.js` combines new network removals with DOM catches and debounces reports for 250 ms.
+  `background.js` serializes writes to `chrome.storage.local.total` across tabs and keeps report
+  checkpoints in session storage to avoid recounting retries after a worker restart.
+- `chrome.storage.local.enabled` defaults to true. Content scripts load it at document start,
+  share it through `data-x-ad-hider-enabled` and follow storage changes. Turning off restores
+  DOM-hidden rows. Both filters leave new responses and rows alone while disabled.
+  Injected scripts work without Chrome APIs and default to enabled.
+- Preview the real popup with stubbed storage by serving this repo locally
+  (`python3 -m http.server 8765 --bind 127.0.0.1`) and opening
+  `http://127.0.0.1:8765/test/popup-preview.html`. Add `?dark` or `?light` to force a theme.
+  Run the offline suite for counter, switch, popup and filtering coverage.

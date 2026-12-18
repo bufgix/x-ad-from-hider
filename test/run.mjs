@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter } from "node:path";
 import { testNetwork } from "./network.mjs";
+import { testControls } from "./controls.mjs";
 
 // npx adds its temporary node_modules/.bin to PATH.
 const require = createRequire(import.meta.url);
@@ -142,3 +143,4 @@ try {
 } finally {
   window.close();
 }
+await testControls(JSDOM);
