@@ -2,6 +2,7 @@
   if (window.__xAdFromHider) return;
 
   const marked = "[data-x-ad-from-hidden]";
+  const tweets = 'article, [role="article"]';
   const hidden = new WeakMap();
   const pending = new Set();
   let scheduled = false;
@@ -11,7 +12,9 @@
   }
 
   function check(article) {
-    const cell = article.closest('[data-testid="cellInnerDiv"]') || article;
+    const cell = article.closest("li[data-index]") ||
+      article.closest('[data-testid="cellInnerDiv"]') ||
+      article.closest('[role="article"]') || article;
     if (cell.matches(marked)) return;
 
     for (const element of article.querySelectorAll("*")) {
@@ -24,21 +27,41 @@
     }
   }
 
+  function restoreIfRecycled(cell) {
+    const previous = hidden.get(cell);
+    if (!previous || (cell.contains(previous.label) && isLabel(previous.label))) return;
+    cell.style.display = previous.display;
+    cell.removeAttribute("data-x-ad-from-hidden");
+    hidden.delete(cell);
+  }
+
+  // X wraps its inner <article role="none"> in a role="article" element.
+  function outerTweet(element) {
+    let tweet = element.closest?.(tweets);
+    let parent = tweet?.parentElement?.closest(tweets);
+    while (parent) {
+      tweet = parent;
+      parent = tweet.parentElement?.closest(tweets);
+    }
+    return tweet;
+  }
+
   function scan(root = document) {
-    // X can replace the tweet inside a hidden cell while scrolling.
     const cell = root.closest?.(marked);
     if (cell) {
-      const previous = hidden.get(cell);
-      if (!previous || (cell.contains(previous.label) && isLabel(previous.label))) return;
-      cell.style.display = previous.display;
-      cell.removeAttribute("data-x-ad-from-hidden");
-      hidden.delete(cell);
+      restoreIfRecycled(cell);
+      if (cell.matches(marked)) return;
       root = cell;
     }
 
-    const article = root.closest?.("article");
-    if (article) check(article);
-    else root.querySelectorAll("article").forEach(check);
+    const article = outerTweet(root);
+    if (article) return check(article);
+
+    // A whole batch of recycled rows can also be reattached at once.
+    root.querySelectorAll(marked).forEach(restoreIfRecycled);
+    for (const tweet of root.querySelectorAll(tweets)) {
+      if (!tweet.parentElement.closest(tweets)) check(tweet);
+    }
   }
 
   function flush() {
@@ -52,7 +75,7 @@
   const observer = new MutationObserver((changes) => {
     for (const change of changes) {
       const target = change.type === "characterData" ? change.target.parentElement : change.target;
-      const root = target?.closest(`article, ${marked}`);
+      const root = target && (target.closest(marked) || outerTweet(target));
       if (root) pending.add(root);
       else {
         for (const node of change.addedNodes) {
